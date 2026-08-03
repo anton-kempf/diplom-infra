@@ -1,0 +1,3 @@
+# Секреты сюда не добавляются: backend читает AWS_ACCESS_KEY_ID и
+# AWS_SECRET_ACCESS_KEY из окружения.
+bucket = "diplom-your-login-tfstate"

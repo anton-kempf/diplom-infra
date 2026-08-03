@@ -1,0 +1,82 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: diplom-app-deployer
+  namespace: diplom-app
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: diplom-app-deployer
+  namespace: diplom-app
+rules:
+  - apiGroups:
+      - apps
+    resources:
+      - deployments
+    resourceNames:
+      - diplom-app
+    verbs:
+      - get
+      - patch
+      - update
+  - apiGroups:
+      - apps
+    resources:
+      - deployments
+      - replicasets
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+      - events
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - ""
+    resources:
+      - services
+    resourceNames:
+      - diplom-app
+    verbs:
+      - get
+  - apiGroups:
+      - networking.k8s.io
+    resources:
+      - ingresses
+    resourceNames:
+      - diplom-app
+    verbs:
+      - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: diplom-app-deployer
+  namespace: diplom-app
+subjects:
+  - kind: ServiceAccount
+    name: diplom-app-deployer
+    namespace: diplom-app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: diplom-app-deployer
+---
+# Явный Secret нужен для ограниченного CI kubeconfig в Kubernetes 1.24+.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: diplom-app-deployer-token
+  namespace: diplom-app
+  annotations:
+    kubernetes.io/service-account.name: diplom-app-deployer
+type: kubernetes.io/service-account-token

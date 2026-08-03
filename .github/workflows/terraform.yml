@@ -1,0 +1,79 @@
+---
+name: Terraform infrastructure
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-infrastructure
+  cancel-in-progress: false
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  TF_VAR_cloud_id: ${{ vars.YC_CLOUD_ID }}
+  TF_VAR_folder_id: ${{ vars.YC_FOLDER_ID }}
+  TF_VAR_admin_cidrs: ${{ vars.YC_ADMIN_CIDRS }}
+  TF_VAR_ci_cidrs: ${{ vars.YC_CI_CIDRS || '[]' }}
+  TF_VAR_registry_writer_service_account_id: ${{ vars.YC_REGISTRY_WRITER_SERVICE_ACCOUNT_ID }}
+  TF_VAR_ssh_public_key: ${{ secrets.YC_SSH_PUBLIC_KEY }}
+  AWS_ACCESS_KEY_ID: ${{ secrets.YC_STORAGE_ACCESS_KEY }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.YC_STORAGE_SECRET_KEY }}
+
+jobs:
+  plan-and-apply:
+    name: ${{ github.event_name == 'pull_request' && 'Plan' || 'Apply' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: terraform/infrastructure
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.15.8
+          terraform_wrapper: false
+
+      - name: Write Yandex Cloud service-account key
+        env:
+          YC_SERVICE_ACCOUNT_KEY_JSON: ${{ secrets.YC_SERVICE_ACCOUNT_KEY_JSON }}
+        run: |
+          key_file="${RUNNER_TEMP}/yc-service-account-key.json"
+          install -m 600 /dev/null "${key_file}"
+          printf '%s' "${YC_SERVICE_ACCOUNT_KEY_JSON}" > "${key_file}"
+          printf 'YC_SERVICE_ACCOUNT_KEY_FILE=%s\n' "${key_file}" >> "${GITHUB_ENV}"
+
+      - name: Check formatting
+        run: terraform fmt -check -diff
+
+      - name: Initialize S3 backend
+        env:
+          STATE_BUCKET: ${{ vars.YC_TF_STATE_BUCKET }}
+        run: terraform init -no-color -backend-config="bucket=${STATE_BUCKET}"
+
+      - name: Validate configuration
+        run: terraform validate -no-color
+
+      - name: Create execution plan
+        run: terraform plan -no-color -out=infrastructure.tfplan
+
+      - name: Apply execution plan
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: terraform apply -no-color -auto-approve infrastructure.tfplan
+
+      - name: Remove service-account key
+        if: always()
+        working-directory: ${{ runner.temp }}
+        run: rm -f -- yc-service-account-key.json

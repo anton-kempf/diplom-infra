@@ -1,0 +1,19 @@
+.cache/
+.venv/
+*.retry
+
+# Файл содержит реальные адреса стенда и создаётся из Terraform outputs.
+inventory/diplom/hosts.yml
+inventory/diplom/hosts.yaml
+
+# Kubespray складывает сюда admin.conf и сертификаты кластера.
+inventory/diplom/artifacts/
+kubeconfig*
+admin.conf
+
+# Локальные ключи и переменные не должны попадать в Git.
+secrets/
+*.pem
+*.key
+*.tfvars
+.env

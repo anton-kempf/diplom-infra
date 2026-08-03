@@ -1,0 +1,32 @@
+---
+container_manager: containerd
+kube_network_plugin: calico
+
+# Kubespray заберёт административный kubeconfig на управляющую машину.
+# Результат появится в inventory/diplom/artifacts/admin.conf и игнорируется Git.
+kubeconfig_localhost: true
+# kubectl уже управляется отдельно на Ansible host; Kubespray не должен писать
+# локальный /usr/local/bin и требовать для этого sudo.
+kubectl_localhost: false
+
+# Kubespray v2.31 использует VXLAN backend по умолчанию. Режим пула должен
+# совпадать с backend, иначе без BIRD не появятся межузловые pod-маршруты.
+calico_network_backend: vxlan
+calico_ipip_mode: Never
+calico_vxlan_mode: Always
+
+# Prometheus работает в pod-сети и обращается к kube-proxy по внутренним IP
+# узлов. Security Groups разрешают этот порт только между cluster subnets.
+kube_proxy_metrics_bind_address: 0.0.0.0:10249
+
+# Host-based etcd не создаёт pod, поэтому Kubespray публикует отдельные
+# Service/Endpoints для kube-prometheus-stack.
+etcd_metrics_port: 2381
+etcd_metrics_service_labels:
+  k8s-app: etcd
+  app.kubernetes.io/managed-by: Kubespray
+  app: kube-prometheus-stack-kube-etcd
+  release: kube-prometheus-stack
+
+# Не публикуем небезопасный read-only порт kubelet.
+kube_read_only_port: 0

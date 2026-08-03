@@ -1,0 +1,33 @@
+cloud_id  = "b1g00000000000000000"
+folder_id = "b1g00000000000000000"
+
+admin_cidrs = ["203.0.113.10/32"]
+ci_cidrs    = []
+
+ssh_user       = "ubuntu"
+ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithYourPublicKey diplom"
+
+# Вывод bootstrap: terraform output -raw registry_writer_service_account_id
+registry_writer_service_account_id = "aje00000000000000000"
+
+# subnet_cidrs = {
+#   a = "10.10.1.0/24"
+#   b = "10.10.2.0/24"
+#   d = "10.10.3.0/24"
+# }
+
+# control_plane_resources = {
+#   cores         = 2
+#   memory        = 4
+#   core_fraction = 20
+#   disk_size     = 30
+#   disk_type     = "network-hdd"
+# }
+
+# worker_resources = {
+#   cores         = 2
+#   memory        = 4
+#   core_fraction = 20
+#   disk_size     = 30
+#   disk_type     = "network-hdd"
+# }

@@ -1,0 +1,8 @@
+cloud_id  = "b1g00000000000000000"
+folder_id = "b1g00000000000000000"
+
+# Имя бакета глобально уникально во всём Object Storage.
+state_bucket_name = "diplom-your-login-tfstate"
+
+# project_name = "diplom"
+# state_bucket_max_size_bytes = 1073741824

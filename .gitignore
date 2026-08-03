@@ -1,0 +1,60 @@
+# Terraform working data and state
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Real variable/backend files may contain identifiers or credentials
+*.tfvars
+*.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+!*.tfvars.example
+!*.tfvars.json.example
+!*.auto.tfvars.example
+!*.auto.tfvars.json.example
+backend.hcl
+!backend.hcl.example
+
+# Ansible and Kubespray runtime data
+.ansible/
+ansible/.cache/
+ansible/.venv/
+ansible/inventory/diplom/hosts.yml
+ansible/inventory/diplom/hosts.yaml
+ansible/inventory/diplom/artifacts/
+*.retry
+
+# Rendered Kubernetes manifests and credentials
+kubernetes/.rendered/
+kubernetes/.secrets/
+kubeconfig
+kubeconfig.*
+*.kubeconfig
+*-kubeconfig.yaml
+*.token
+
+# Keys, credentials and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*service-account*.json
+credentials*.json
+
+# Editors and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

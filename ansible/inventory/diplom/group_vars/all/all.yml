@@ -1,0 +1,8 @@
+---
+# Используем локальный балансировщик API, который Kubespray настраивает
+# на узлах.
+loadbalancer_apiserver_localhost: true
+
+# Worker-узлы выходят в интернет через NAT. Параллельная загрузка на каждом
+# узле быстрее, чем копирование крупных образов через SSH bastion.
+download_run_once: false
