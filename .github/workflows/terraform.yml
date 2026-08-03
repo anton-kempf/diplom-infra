@@ -3,9 +3,19 @@ name: Terraform infrastructure
 
 on:
   pull_request:
+    paths:
+      - "terraform/infrastructure/*.tf"
+      - "terraform/infrastructure/**/*.tf"
+      - "terraform/infrastructure/.terraform.lock.hcl"
+      - ".github/workflows/terraform.yml"
   push:
     branches:
       - main
+    paths:
+      - "terraform/infrastructure/*.tf"
+      - "terraform/infrastructure/**/*.tf"
+      - "terraform/infrastructure/.terraform.lock.hcl"
+      - ".github/workflows/terraform.yml"
 
 permissions:
   contents: read

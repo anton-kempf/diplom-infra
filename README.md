@@ -170,7 +170,8 @@ make -C kubernetes deployer-kubeconfig
 Workflow [`.github/workflows/terraform.yml`](.github/workflows/terraform.yml):
 
 - в pull request выполняет `fmt`, `validate` и `plan`;
-- после merge в `main` повторяет plan и применяет изменения;
+- после merge изменений Terraform в `main` повторяет plan и применяет их;
+- не запускается из-за правок документации или скриншотов;
 - не допускает параллельную запись Terraform state.
 
 ### Приложение

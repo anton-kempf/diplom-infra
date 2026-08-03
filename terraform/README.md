@@ -134,10 +134,10 @@ terraform -chdir=terraform/infrastructure output
 ## GitHub Actions
 
 Workflow `.github/workflows/terraform.yml` выполняет `fmt`, `validate`, `plan`
-на каждый pull request и применяет сохранённый plan после любого push в `main`.
-Общая `concurrency`-группа не допускает одновременную запись state. Workflow
-запускается для изменений во всём репозитории, но работает только с
-`terraform/infrastructure`: bootstrap всегда остаётся ручным.
+для изменений в `terraform/infrastructure` и применяет сохранённый plan после
+их попадания в `main`. Правки документации и скриншотов его не запускают.
+Общая `concurrency`-группа не допускает одновременную запись state. Bootstrap
+всегда остаётся ручным.
 
 Repository Variables:
 
