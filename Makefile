@@ -7,15 +7,21 @@ help: ## Показать доступные команды
 	@awk 'BEGIN {FS = ":.*## "; printf "Использование: make <target>\n\n"} /^[a-zA-Z0-9_.-]+:.*## / {printf "  %-20s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 doctor: ## Проверить локальные CLI
-	@set -e; \
-	for command in terraform yc ansible-playbook kubectl docker jq ssh; do \
+	@missing=0; \
+	for command in terraform yc git python3 curl kubectl helm docker jq ssh sed base64; do \
 		if command -v "$$command" >/dev/null 2>&1; then \
 			printf '%-20s %s\n' "$$command" "OK"; \
 		else \
 			printf '%-20s %s\n' "$$command" "MISSING"; \
+			missing=1; \
 		fi; \
 	done; \
-	if command -v helm >/dev/null 2>&1; then printf '%-20s %s\n' helm OK; else printf '%-20s %s\n' helm MISSING; fi
+	if [[ -x ansible/.venv/bin/ansible-playbook ]]; then \
+		printf '%-20s %s\n' 'ansible (venv)' 'OK'; \
+	else \
+		printf '%-20s %s\n' 'ansible (venv)' 'NOT PREPARED'; \
+	fi; \
+	exit "$$missing"
 
 fmt: ## Форматировать Terraform и проверить shell scripts
 	terraform -chdir=terraform/bootstrap fmt -recursive

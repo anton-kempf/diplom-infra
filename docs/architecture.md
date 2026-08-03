@@ -8,7 +8,8 @@
 
 Для учебного стенда достаточно одного control plane. На двух прерываемых
 worker-узлах работают две реплики приложения и две реплики ingress controller;
-anti-affinity распределяет их между узлами.
+anti-affinity и topology spread стараются разместить парные реплики на разных
+узлах, если оба worker доступны.
 
 ## 2. Размещение и адресация
 
@@ -18,7 +19,7 @@ anti-affinity распределяет их между узлами.
 | `worker-1` | `ru-central1-a` | private | прерываемая VM |
 | `worker-2` | `ru-central1-b` | private | прерываемая VM |
 
-Рабочие узлы используют NAT gateway для загрузки пакетов и container images.
+Рабочие узлы используют NAT gateway для загрузки пакетов и контейнерных образов.
 Ansible подключается к ним через `ProxyJump` на control plane.
 
 ## 3. Сетевой периметр
@@ -31,8 +32,8 @@ Ansible подключается к ним через `ProxyJump` на control p
 - `30080/tcp` предназначен для NLB/ingress и не публикует остальные NodePort;
 - Prometheus и Alertmanager наружу не публикуются.
 
-Для релизного деплоя использовался self-hosted runner, исходящий IP которого
-был разрешён в security group. Права Kubernetes ServiceAccount ограничены
+Для релизного деплоя используется собственный runner, исходящий IP которого
+разрешён в security group. Права Kubernetes ServiceAccount ограничены
 namespace приложения. Открытый доступ к API (`0.0.0.0/0`) не используется.
 
 ## 4. Входящий HTTP-трафик
@@ -50,20 +51,20 @@ grafana.<NLB_IP>.sslip.io  -> Grafana Service
 
 ## 5. Terraform state
 
-Конфигурации разделены на два root module:
+Конфигурации разделены на два корневых модуля:
 
 - `bootstrap` использует локальный state и создаёт backend;
-- `infrastructure` хранит state в приватном Object Storage bucket.
+- `infrastructure` хранит state в приватном bucket Object Storage.
 
-Versioning bucket защищает от случайной перезаписи state. Параллельные CI jobs
-сериализуются GitHub Actions `concurrency`. Настоящие backend credentials
-передаются только environment variables.
+Версионирование bucket защищает от случайной перезаписи state. Параллельные
+запуски CI сериализуются настройкой GitHub Actions `concurrency`. Реквизиты
+доступа к backend передаются только через переменные окружения.
 
 ## 6. Container Registry
 
-Yandex Container Registry создаётся Terraform. Тестовый image доступен для
-анонимного pull, поэтому Kubernetes не хранит registry credential. Отдельный
-service account CI имеет только право отправлять images.
+Yandex Container Registry создаётся Terraform. Тестовый образ доступен для
+анонимного скачивания, поэтому Kubernetes не хранит ключ от реестра. Отдельный
+сервисный аккаунт CI имеет только право отправлять образы.
 
 ## 7. Мониторинг
 
@@ -79,13 +80,13 @@ node-exporter и kube-state-metrics. Для учебного стенда:
   собирает метрики host-based etcd на control-plane;
 - Grafana публикуется через ingress, остальные интерфейсы остаются внутренними.
 
-Потеря исторических метрик при полном пересоздании workers принимается как
-компромисс стоимости. Конфигурация и dashboards остаются воспроизводимыми.
+Потеря исторических метрик при полном пересоздании worker-узлов принимается как
+компромисс стоимости. Конфигурация и панели Grafana остаются воспроизводимыми.
 
 ## 8. CI/CD
 
-Инфраструктурный pipeline выполняет Terraform plan в pull request и apply после
-merge в `main`. Pipeline приложения собирает образ с SHA-тегом при каждом push,
-а Git tag `v*` дополнительно создаёт образ с тегом версии и обновляет Kubernetes
-Deployment. Rollout считается успешным только после `kubectl rollout status` и
-HTTP-проверки.
+Инфраструктурный процесс CI/CD выполняет Terraform plan в pull request и apply
+после слияния в `main`. CI приложения собирает образ с SHA-тегом при каждом
+push, а Git-тег `v*` дополнительно создаёт образ с тегом версии и обновляет
+Kubernetes Deployment. Развёртывание считается успешным только после
+`kubectl rollout status` и HTTP-проверки.

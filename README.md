@@ -84,6 +84,12 @@ HTTP-трафик проходит через один балансировщи�
 Потребуются Terraform 1.15, Yandex Cloud CLI, Ansible, `kubectl`, Helm,
 Docker, `jq` и SSH.
 
+Ниже приведена общая последовательность. Перед запуском нужно заполнить
+локальные `terraform.tfvars` и `backend.hcl`, создать ключи сервисных аккаунтов
+и экспортировать YC/AWS credentials. Эти шаги с командами и именами переменных
+описаны в [`terraform/README.md`](terraform/README.md); файлы с секретами
+игнорируются Git.
+
 ### 1. Terraform backend
 
 ```bash
@@ -115,17 +121,20 @@ terraform -chdir=terraform/infrastructure apply
 ```bash
 make inventory
 make kubespray-prepare
-make cluster
+make cluster SSH_PRIVATE_KEY=~/.ssh/yandex_cloud
 make kubeconfig
 ```
 
 Inventory формируется из Terraform outputs. Worker-узлы доступны Ansible через
-control plane с использованием `ProxyJump`.
+control plane с использованием `ProxyJump`. Подготовка SSH-ключа и проверка
+доступа описаны в [`ansible/README.md`](ansible/README.md).
 
 ### 4. Ingress и мониторинг
 
 ```bash
-export GRAFANA_ADMIN_PASSWORD='replace-with-a-strong-password'
+read -rsp 'Новый пароль Grafana: ' GRAFANA_ADMIN_PASSWORD
+printf '\n'
+export GRAFANA_ADMIN_PASSWORD
 make platform
 unset GRAFANA_ADMIN_PASSWORD
 ```
@@ -172,6 +181,19 @@ Workflow приложения выполняет три этапа:
 2. отправляет образ в Yandex Container Registry;
 3. для Git-тега `v*` разворачивает соответствующую версию в Kubernetes.
 
+## Развёрнутый стенд
+
+- приложение: [http://app.81.26.181.130.sslip.io](http://app.81.26.181.130.sslip.io);
+- Grafana: [http://grafana.81.26.181.130.sslip.io](http://grafana.81.26.181.130.sslip.io), пользователь `admin`;
+- образ: `cr.yandex/crpblr19glrhtb26f49r/diplom-app:v1.0.0`;
+- [создание инфраструктуры](https://github.com/anton-kempf/diplom-infra/actions/runs/30830652840);
+- [сборка и публикация SHA-образа](https://github.com/anton-kempf/diplom-app/actions/runs/30830905059);
+- [релизный запуск v1.0.0](https://github.com/anton-kempf/diplom-app/actions/runs/30832796449);
+- [GitHub Release v1.0.0](https://github.com/anton-kempf/diplom-app/releases/tag/v1.0.0).
+
+Пароль Grafana хранится отдельно и передаётся проверяющему вместе со ссылкой на
+работу. В репозитории его нет.
+
 ## Проверка конфигурации
 
 ```bash
@@ -179,8 +201,8 @@ make doctor
 make validate
 ```
 
-Команда `make validate` проверяет Terraform, shell-скрипты, YAML и отсутствие
-случайно добавленных секретов.
+Команда `make validate` проверяет Terraform, shell-скрипты и YAML, а также ищет
+в дереве state-файлы, ключи, kubeconfig и явные признаки секретов.
 
 ## Удаление стенда
 

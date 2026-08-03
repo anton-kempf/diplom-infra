@@ -22,8 +22,7 @@ fi
 secret_pattern='(BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY|secret_key[[:space:]]*=[[:space:]]*"[^$<{]|token[[:space:]]*=[[:space:]]*"[^$<{])'
 
 if command -v rg >/dev/null 2>&1; then
-  if rg --hidden --glob '!.git/**' --glob '!scripts/check-secrets.sh' \
-    --glob '!*.md' --glob '!*.example' --glob '!*.example.*' \
+  if rg -I --hidden --glob '!.git/**' --glob '!scripts/check-secrets.sh' \
     -n -e "$secret_pattern" .; then
     echo "ERROR: найдена строка, похожая на секрет" >&2
     exit 1

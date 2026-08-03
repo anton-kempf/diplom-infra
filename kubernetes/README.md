@@ -53,7 +53,9 @@ make validate
 При первом запуске нужен пароль Grafana длиной не менее 12 символов:
 
 ```bash
-export GRAFANA_ADMIN_PASSWORD='replace-with-a-random-password'
+read -rsp 'Новый пароль Grafana: ' GRAFANA_ADMIN_PASSWORD
+printf '\n'
+export GRAFANA_ADMIN_PASSWORD
 make platform
 unset GRAFANA_ADMIN_PASSWORD
 ```
@@ -73,8 +75,8 @@ Service. Порты метрик доступны только внутри clus
 Текущая Terraform-конфигурация выдаёт `system:allUsers` только право
 `container-registry.images.puller`, поэтому секрет для скачивания образа не
 нужен. До первого запуска отправьте приложение в GitHub после настройки
-`YC_REGISTRY_ID` и `YC_REGISTRY_KEY_JSON`. Pipeline обычного commit публикует
-образ с SHA-tag. Разверните именно его — эта команда одновременно
+`YC_REGISTRY_ID` и `YC_REGISTRY_KEY_JSON`. При обычном коммите CI публикует
+образ с SHA-тегом. Разверните именно его — эта команда одновременно
 создаст Deployment и ограниченный ServiceAccount для последующего CD:
 
 ```bash
@@ -82,8 +84,8 @@ APP_SHA="$(git -C ../../diplom-app rev-parse HEAD)"
 make app APP_IMAGE_TAG="sha-${APP_SHA}"
 ```
 
-Если позднее registry будет закрыт, скрипт умеет безопасно создать
-`imagePullSecret` из локального JSON key:
+Если позднее реестр будет закрыт, скрипт умеет безопасно создать
+`imagePullSecret` из локального JSON-ключа:
 
 ```bash
 export YCR_JSON_KEY_FILE=/secure/path/ycr-puller-key.json
@@ -91,11 +93,10 @@ make app APP_IMAGE_TAG=v1.0.0
 unset YCR_JSON_KEY_FILE
 ```
 
-По умолчанию Makefile использует `v1.0.0`, поэтому значение первого SHA-tag
+По умолчанию Makefile использует `v1.0.0`, поэтому значение первого SHA-тега
 передавайте явно. `latest` намеренно не используется: rollout можно однозначно
-связать с Git tag или commit SHA. После создания CI kubeconfig из следующего
-раздела release-tag `v1.0.0` уже разворачивается автоматически workflow-ом
-приложения.
+связать с Git-тегом или SHA коммита. После создания CI kubeconfig из следующего
+раздела тег `v1.0.0` уже разворачивается процессом GitHub Actions автоматически.
 
 ## 4. Ограниченный kubeconfig для CI/CD
 
@@ -131,10 +132,10 @@ base64-представление не сохраняются в репозит�
 к порту `6443` задаётся Terraform-переменной `ci_cidrs`; не используйте для неё
 `0.0.0.0/0`.
 
-Релизный job из `diplom-app` запускается на self-hosted Linux x64 runner с
-label `diplom-deploy`. Публичный IP runner в формате `/32` указан в `ci_cidrs`,
+Релизное задание из `diplom-app` запускается на собственном Linux x64 runner с
+меткой `diplom-deploy`. Публичный IP runner в формате `/32` указан в `ci_cidrs`,
 поэтому порт Kubernetes API открыт только для него. Проверка и публикация образа
-остаются на GitHub-hosted runners и к кластеру не подключаются.
+остаются на runner-ах GitHub и к кластеру не подключаются.
 
 Если публичный адрес runner изменился, сначала обновите `YC_CI_CIDRS` и
 примените Terraform, а затем запускайте релизный тег. Ограниченный Kubernetes
