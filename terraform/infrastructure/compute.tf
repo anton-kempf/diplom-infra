@@ -70,6 +70,11 @@ resource "yandex_compute_instance" "control_plane" {
   }
 
   metadata = local.ssh_metadata
+
+  lifecycle {
+    # A newer image in the family must not replace an existing cluster node.
+    ignore_changes = [boot_disk[0].initialize_params[0].image_id]
+  }
 }
 
 resource "yandex_compute_instance" "worker" {
@@ -112,4 +117,9 @@ resource "yandex_compute_instance" "worker" {
   }
 
   metadata = local.ssh_metadata
+
+  lifecycle {
+    # OS upgrades are performed deliberately, not by an unrelated CI run.
+    ignore_changes = [boot_disk[0].initialize_params[0].image_id]
+  }
 }
