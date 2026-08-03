@@ -194,6 +194,58 @@ Workflow приложения выполняет три этапа:
 Пароль Grafana хранится отдельно и передаётся проверяющему вместе со ссылкой на
 работу. В репозитории его нет.
 
+### Terraform и CI/CD
+
+Создание инфраструктуры из ветки `main`:
+
+![Terraform apply](docs/screenshots/github-infra-apply.png)
+
+Сборка образа после коммита в репозиторий приложения:
+
+![Application CI](docs/screenshots/github-app-ci.png)
+
+Релиз `v1.0.0` с деплоем в Kubernetes:
+
+![Application release](docs/screenshots/github-app-release.png)
+
+### Ресурсы Yandex Cloud
+
+Виртуальные машины кластера:
+
+![Compute instances](docs/screenshots/yandex-compute-instances.png)
+
+Terraform state и его версии в Object Storage:
+
+![Object Storage versioning](docs/screenshots/yandex-object-storage-versioning.png)
+
+Образы приложения в Container Registry:
+
+![Container Registry images](docs/screenshots/yandex-container-registry-images.png)
+
+### Kubernetes
+
+Узлы кластера:
+
+![Kubernetes nodes](docs/screenshots/kubectl-nodes.png)
+
+Поды во всех namespace:
+
+![Kubernetes pods](docs/screenshots/kubectl-pods-all-namespaces.png)
+
+Deployment, две реплики приложения и ingress:
+
+![Application in Kubernetes](docs/screenshots/kubectl-diplom-app.png)
+
+### Приложение и мониторинг
+
+Страница приложения после релиза `v1.0.0`:
+
+![Diplom application](docs/screenshots/diplom-app.png)
+
+Дашборд состояния узлов в Grafana:
+
+![Grafana Kubernetes dashboard](docs/screenshots/grafana-kubernetes-nodes.png)
+
 ## Проверка конфигурации
 
 ```bash
